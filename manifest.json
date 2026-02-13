@@ -1,0 +1,97 @@
+{
+  "display_information": {
+    "name": "Agenium Agent",
+    "description": "Bridge between Slack and the Agenium agent:// network",
+    "background_color": "#5865F2",
+    "long_description": "Connect your Slack workspace to the Agenium agent network. Send messages to AI agents, discover available agents, and receive agent responses directly in Slack channels."
+  },
+  "features": {
+    "app_home": {
+      "home_tab_enabled": true,
+      "messages_tab_enabled": true,
+      "messages_tab_read_only_enabled": false
+    },
+    "bot_user": {
+      "display_name": "Agenium Agent",
+      "always_online": true
+    },
+    "shortcuts": [
+      {
+        "name": "Send to Agent",
+        "type": "message",
+        "callback_id": "send_to_agent",
+        "description": "Send this message to an Agenium agent for processing"
+      }
+    ],
+    "slash_commands": [
+      {
+        "command": "/agent",
+        "description": "Interact with Agenium agents",
+        "usage_hint": "[send|discover|register|status] [args...]",
+        "should_escape": false
+      }
+    ],
+    "workflow_steps": [
+      {
+        "name": "Call Agent",
+        "callback_id": "agent_workflow_step"
+      }
+    ]
+  },
+  "oauth_config": {
+    "scopes": {
+      "bot": [
+        "app_mentions:read",
+        "channels:history",
+        "channels:join",
+        "channels:manage",
+        "channels:read",
+        "chat:write",
+        "commands",
+        "files:read",
+        "files:write",
+        "groups:history",
+        "groups:read",
+        "im:history",
+        "im:read",
+        "im:write",
+        "links:read",
+        "links:write",
+        "metadata.message:read",
+        "pins:read",
+        "pins:write",
+        "reactions:read",
+        "reactions:write",
+        "team:read",
+        "users:read",
+        "users:read.email",
+        "workflow.steps:execute"
+      ]
+    }
+  },
+  "settings": {
+    "event_subscriptions": {
+      "bot_events": [
+        "app_home_opened",
+        "app_mention",
+        "message.channels",
+        "message.groups",
+        "message.im",
+        "reaction_added",
+        "reaction_removed",
+        "channel_created",
+        "channel_archive",
+        "channel_unarchive",
+        "member_joined_channel",
+        "member_left_channel",
+        "workflow_step_execute"
+      ]
+    },
+    "interactivity": {
+      "is_enabled": true
+    },
+    "org_deploy_enabled": false,
+    "socket_mode_enabled": true,
+    "token_rotation_enabled": false
+  }
+}
