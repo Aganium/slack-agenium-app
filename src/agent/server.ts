@@ -1,6 +1,7 @@
 import express from 'express';
 import { WebClient } from '@slack/web-api';
 import { AgentMessage, parseAgentURI } from '../types';
+import { reportBug } from '../lib/bug-reporter';
 
 /** Start HTTP server for incoming agent:// messages */
 export function startAgentServer(
@@ -62,7 +63,8 @@ export function startAgentServer(
         ],
       });
       res.json({ status: 'delivered' });
-    } catch (err) {
+    } catch (err: any) {
+      reportBug({ severity: 'high', errorType: 'internal', errorCode: 'DELIVER_FAIL', message: err.message || String(err), stackTrace: err.stack, endpoint: '/' }, 'slack-agenium-app');
       res.status(500).json({ error: String(err) });
     }
   });

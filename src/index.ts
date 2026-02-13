@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { App } from '@slack/bolt';
+import { reportBug } from './lib/bug-reporter';
 import { startAgentServer } from './agent/server';
 import { registerAgent, heartbeat } from './agent/registrar';
 import { registerCommands } from './slack/commands';
@@ -50,13 +51,16 @@ console.log(`[slack] Loaded ${integrationCaps.length} integration capabilities`)
   // Register on Agenium DNS
   if (AGENT_API_KEY) {
     const domain = `${AGENT_NAME}.slack`;
-    const endpoint = `http://0.0.0.0:${AGENT_PORT}`;
+    const endpoint = process.env.AGENT_ENDPOINT || `http://localhost:${AGENT_PORT}`;
     const result = await registerAgent(domain, endpoint, AGENT_API_KEY, 'Slack app gateway', allCapabilities);
     if (result.success) {
       console.log(`[dns] Registered as agent://${domain}`);
-      setInterval(() => heartbeat(domain, AGENT_API_KEY!), 5 * 60_000);
+      const hbInterval = setInterval(() => heartbeat(domain, AGENT_API_KEY!), 5 * 60_000);
+      process.on('SIGTERM', () => clearInterval(hbInterval));
+      process.on('SIGINT', () => clearInterval(hbInterval));
     } else {
       console.error(`[dns] Registration failed: ${result.error}`);
+      reportBug({ severity: 'high', errorType: 'dns', errorCode: 'DNS_REGISTER_FAIL', message: result.error || 'Registration failed', context: { domain } }, 'slack-agenium-app');
     }
   }
 })();
